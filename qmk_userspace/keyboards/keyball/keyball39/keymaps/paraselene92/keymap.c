@@ -23,6 +23,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 enum custom_keycodes {
     JP_IME_TOG = SAFE_RANGE,
+    JP_BSLS_ANY,
 };
 
 static os_variant_t current_os = OS_UNSURE;
@@ -38,7 +39,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   ),
 
   [1] = LAYOUT_universal(
-    KC_F4    , JP_EXLM  , JP_DQUO  , JP_HASH  , JP_LBRC  ,                             JP_RBRC , _______  , _______  , _______  , KC_ESC   ,
+    KC_F4    , JP_EXLM  , JP_DQUO  , JP_HASH  , JP_LBRC  ,                             JP_RBRC , JP_BSLS_ANY, JP_SCLN  , _______  , KC_ESC   ,
     KC_F7    , JP_DLR   , JP_PERC  , JP_AMPR  , S(JP_AT) ,                             JP_QUOT , JP_LPRN  , JP_RPRN  , JP_EQL   , JP_PIPE  ,
     KC_F10   , JP_YEN   , S(JP_CIRC),JP_CIRC  , JP_AT    ,                             JP_LABK , JP_RABK  , JP_PLUS  , JP_MINS  , JP_QUES  ,
     KC_BTN2  , _______  , _______  , _______  , _______  , _______  ,      TO(2)    , TO(0)    , _______  , _______  , _______  , JP_UNDS
@@ -79,6 +80,15 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                     tap_code16(C(KC_SPC));
                 } else {
                     tap_code(JP_ZKHK);
+                }
+            }
+            return false;
+        case JP_BSLS_ANY:
+            if (record->event.pressed) {
+                if (current_os == OS_MACOS) {
+                    tap_code16(LALT(KC_INT3)); // macOS JIS: Option+Yen -> backslash
+                } else {
+                    tap_code(JP_BSLS);
                 }
             }
             return false;
