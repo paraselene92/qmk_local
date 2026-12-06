@@ -77,7 +77,11 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         case JP_IME_TOG:
             if (record->event.pressed) {
                 if (current_os == OS_MACOS) {
-                    tap_code16(C(KC_SPC));
+                    // macOS: Ctrl+Space は高速入力だと取りこぼすため、
+                    // かな(LNG1) / 英数(LNG2) を交互に送る。初回はかな。
+                    static bool mac_kana = false;
+                    mac_kana = !mac_kana;
+                    tap_code(mac_kana ? KC_LNG1 : KC_LNG2);
                 } else {
                     tap_code(JP_ZKHK);
                 }
